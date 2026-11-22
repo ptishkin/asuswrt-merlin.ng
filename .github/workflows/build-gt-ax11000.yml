@@ -70,6 +70,17 @@ jobs:
           make "$MODEL" 2>&1 | tee build.log | tail -30
           test -d image || { echo "::error::Build failed"; tail -100 build.log; exit 1; }
 
+      - name: Collect default-UI image (BEFORE ROG rebuild wipes it)
+        run: |
+          # image/ is a symlink to targets/94908HND; the ROG step does
+          # 'rm -rf image/*.w' which deletes the default-UI image.
+          # Copy it to artifacts NOW, before that happens.
+          mkdir -p /project/artifacts
+          cd /project/repo/release/src-rt-5.02axhnd/image 2>/dev/null || exit 0
+          cp -v *_ubi.w /project/artifacts/ 2>/dev/null || true
+          cp -v *.trx /project/artifacts/ 2>/dev/null || true
+          ls -la /project/artifacts/
+
       - name: Build ROG UI image
         if: ${{ inputs.build_rogui }}
         run: |
@@ -80,15 +91,6 @@ jobs:
           make "$MODEL" 2>&1 | tee build-rogui.log | tail -30 \
             || echo "::warning::ROG UI build failed"
 
-      - name: Collect artifacts (default UI)
-        run: |
-          # Save the default-UI image BEFORE the ROG rebuild wipes image/
-          mkdir -p /project/artifacts
-          cd /project/repo/release/src-rt-5.02axhnd/image 2>/dev/null || exit 0
-          rm -f *_cferom_ubi.w
-          cp -v *_ubi.w /project/artifacts/ 2>/dev/null || true
-          cp -v *.trx /project/artifacts/ 2>/dev/null || true
-          ls -la /project/artifacts/
 
       - name: Collect artifacts (ROG UI)
         if: ${{ inputs.build_rogui }}
