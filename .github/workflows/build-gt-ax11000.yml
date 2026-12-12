@@ -53,7 +53,7 @@ jobs:
         run: |
           cd /project
           rm -rf repo
-          git clone --depth 1 --branch gt-ax11000-388.12_2-upnpfix \
+          git clone --depth 1 --branch gt-ax11000-388.13_2-adjacent \
             "https://github.com/${GITHUB_REPOSITORY}.git" repo
           cd repo
           git log --oneline -3
