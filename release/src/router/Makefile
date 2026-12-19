@@ -742,6 +742,7 @@ endif
 
 ifeq ($(or $(RTCONFIG_BCM_7114),$(HND_ROUTER)),y)
 obj-y += dhd_monitor
+obj-y += dhd_devreset
 endif
 #PCIe FD images in target file system
 ifeq ($(HND_ROUTER_AX),y)
@@ -3534,6 +3535,24 @@ ifeq ($(or $(RTCONFIG_DHDAP),$(HND_ROUTER_AX)),y)
 	+$(MAKE) -C $(TOPX_DIR) clean
 endif
 endif
+
+.PHONY: dhd_devreset
+
+dhd_devreset: shared
+ifeq ($(or $(RTCONFIG_DHDAP),$(HND_ROUTER_AX)),y)
+	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/$@) $(wildcard $@)))
+	+$(MAKE) -C $(TOPX_DIR) TOP=$(TOP) SRCBASE=$(SRCBASE) CC=$(CC) STRIP=$(STRIP)
+endif
+
+dhd_devreset-install:
+ifeq ($(or $(RTCONFIG_DHDAP),$(HND_ROUTER_AX)),y)
+	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/dhd_devreset) $(wildcard dhd_devreset)))
+	+$(MAKE) -C $(TOPX_DIR) INSTALLDIR=$(INSTALLDIR)/dhd_devreset install
+endif
+
+dhd_devreset-clean:
+	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/dhd_devreset) $(wildcard dhd_devreset)))
+	+$(MAKE) -C $(TOPX_DIR) clean
 
 dnsmasq:  $(if $(RTCONFIG_DNSSEC_OPENSSL),openssl,) $(if $(RTCONFIG_DNSSEC_NETTLE),nettle,) $(if $(filter $(BUILD_NAME),RT-AX82_XD6 XD6_V2 ET12),shared nvram wlcsm,)
 	@$(SEP)
